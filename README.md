@@ -1,5 +1,5 @@
 # 04-Kubernetes
-The documentation is available in german under [doc/Lab04 - Kubernetes.pdf](./doc/Lab04%20-%20Kubernetes.pdf).
+The documentation is available in German under [doc/Lab04 - Kubernetes.pdf](./doc/Lab04%20-%20Kubernetes.pdf).
 
 # Resources
 This project contains the following resources for students:
