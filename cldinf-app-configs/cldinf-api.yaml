@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cldinf-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cldinf-api
+  template:
+    metadata:
+      labels:
+        app: cldinf-api
+    spec:
+      hostname: cldinf-api
+      containers:
+        - name: api-container
+          image: registry.gitlab.ost.ch:45023/ins-stud/cldinf/resources/api:1.0.1
+          env:
+            - name: PG_USER
+              value: "db_user"
+            - name: PG_PASSWORD
+              value: "db_password"
+            - name: PG_DATABASE
+              value: "postgres"
+            - name: PG_HOST
+              value: "cldinf-db-svc"
+            - name: PG_PORT
+              value: "5432"
+            - name: LOG_PATH
+              value: "/tmp/cldinf-tta.log"
+            - name: DEBUG
+              value: "true"
+          readinessProbe:
+            httpGet:
+              path: "/healthz"
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: "/healthz"
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+      imagePullSecrets:
+        - name: key-gitlab-registry
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cldinf-api-svc
+spec:
+  selector:
+    app: cldinf-api
+  ports:
+  - name: cldinf-api
+    port: 8000
+    targetPort: 8000
+

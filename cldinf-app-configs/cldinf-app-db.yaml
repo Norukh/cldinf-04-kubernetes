@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cldinf-db
+  labels:
+    app: cldinf-db
+spec:
+  serviceName: cldinf-db-svc
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cldinf-db
+  template:
+    metadata:
+      labels:
+        app: cldinf-db
+    spec:
+      containers:
+        - name: cldinf-db
+          image: postgres:latest
+          imagePullPolicy: "IfNotPresent"
+          env:
+            - name: POSTGRES_USER
+              value: db_user
+            - name: POSTGRES_PASSWORD
+              value: db_password
+            - name: POSTGRES_DB
+              value: postgres
+          ports:
+            - containerPort: 5432
+              name: cldinf-db
+          volumeMounts:
+            - name: pv-cldinf-app
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: pv-cldinf-app
+          persistentVolumeClaim:
+            claimName: pvc-cldinf-app
+      nodeSelector:
+        db: postgres
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cldinf-db-svc
+spec:
+  selector:
+    app: cldinf-db
+  ports:
+    - name: cldinf-db
+      port: 5432
+      targetPort: 5432

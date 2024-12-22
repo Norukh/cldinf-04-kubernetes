@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cldinf-api-networkpolicy
+spec:
+  podSelector:
+    matchLabels:
+      app: cldinf-api
+  policyTypes:
+  - Egress
+  - Ingress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: cldinf-web
+    - podSelector:
+        matchLabels:
+          app: cldinf-db
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: cldinf-web
+    - podSelector:
+        matchLabels:
+          app: cldinf-db
+
